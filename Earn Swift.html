@@ -1,92 +1,142 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My Private Wallet</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earn Swift Wallet</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
     <style>
-        body { font-family: Arial; background: #f4f4f4; margin: 0; padding: 0; }
-        .page { display: none; padding: 20px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7ff; margin: 0; padding: 0; }
+        .page { display: none; max-width: 450px; margin: auto; min-height: 100vh; }
         .active { display: block; }
-        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
-        button { width: 100%; padding: 10px; background: #b68553; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        .admin-btn { background: #27ae60; margin-top: 10px; }
+        .header { background: linear-gradient(135deg, #c08e5f, #8b5e34); padding: 30px 20px; color: white; text-align: center; border-radius: 0 0 30px 30px; }
+        .card { background: white; margin: -20px 15px 15px; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #8b5e34; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .admin-box { background: #2c3e50; color: white; padding: 20px; border-radius: 15px; margin: 20px; }
+        .nav-item { padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; background: white; cursor: pointer; }
     </style>
 </head>
 <body>
 
     <div id="loginPage" class="page active">
-        <div class="card" style="margin-top: 50px; text-align: center;">
-            <h2>Login / Signup</h2>
-            <input type="text" id="username" placeholder="Username">
-            <input type="password" id="password" placeholder="Password">
-            <button onclick="login()">Enter Website</button>
-            <p style="font-size: 12px; color: gray;">Note: Dost ko id password khud set karne dein.</p>
+        <div style="padding: 50px 20px; text-align: center;">
+            <h2 style="color: #8b5e34;">Earn Swift</h2>
+            <div class="card">
+                <h3>Login / Signup</h3>
+                <input type="text" id="usernameInput" placeholder="Enter Username">
+                <input type="password" id="passwordInput" placeholder="Enter Password">
+                <button onclick="handleAuth()">Enter Account</button>
+                <p style="font-size: 12px; color: #777;">Admin login ke liye secret ID use karein.</p>
+            </div>
         </div>
     </div>
 
     <div id="userPage" class="page">
-        <div style="background: #b68553; color: white; padding: 20px; border-radius: 0 0 20px 20px; text-align: center;">
-            <h3 id="displayUser">User</h3>
-        </div>
-        <div class="card" style="margin-top: -20px;">
-            <p>Balance</p>
-            <h1 id="balance">INR 0.00</h1>
-            <div style="display: flex; gap: 10px;">
-                <button onclick="alert('Withdrawal Request Sent!')">Withdrawal</button>
-                <button style="background: #29b6f6;">Transfer</button>
-            </div>
+        <div class="header">
+            <div style="width: 60px; height: 60px; background: #ddd; border-radius: 50%; margin: 0 auto 10px; border: 2px solid white;"></div>
+            <h3 id="displayUser">User Name</h3>
         </div>
         <div class="card">
-            <h4>🏦 My Bank Card</h4>
-            <input type="text" placeholder="A/C Holder Name">
-            <input type="text" placeholder="Account Number">
-            <input type="text" placeholder="IFSC Code">
-            <button>Save Details</button>
+            <p style="color: gray; margin: 0;">Total Balance</p>
+            <h2 style="font-size: 28px; margin: 10px 0;">INR <span id="balanceVal">0.00</span></h2>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <div style="flex: 1; text-align: center;" onclick="alert('Withdrawal request feature coming soon')">
+                    <div style="background: #ff9800; color: white; padding: 10px; border-radius: 10px;">Withdrawal</div>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                    <div style="background: #2196f3; color: white; padding: 10px; border-radius: 10px;">Transfer</div>
+                </div>
+            </div>
         </div>
-        <button onclick="logout()" style="background: #e74c3c;">Logout</button>
+        <div class="nav-item"><span>🏦 My Bank Card</span> <span>></span></div>
+        <div class="nav-item"><span>📜 Transaction Record</span> <span>></span></div>
+        <div class="nav-item" onclick="location.reload()" style="color: red;"><span>🚪 Sign Out</span></div>
     </div>
 
     <div id="adminPage" class="page">
-        <h2>🚀 Master Admin Control</h2>
-        <div class="card">
-            <h3>Add Points</h3>
-            <input type="text" id="targetUser" placeholder="Target Username">
-            <input type="number" id="pointsAmount" placeholder="Amount">
-            <button class="admin-btn" onclick="addPoints()">Add Balance Now</button>
+        <div style="padding: 20px;">
+            <h2 style="color: #2c3e50;">🚀 Master Admin</h2>
+            <div class="admin-box">
+                <h4>Add Points to User</h4>
+                <input type="text" id="targetUser" placeholder="Dost ka Username">
+                <input type="number" id="pointAmount" placeholder="Amount (INR)">
+                <button style="background: #27ae60;" onclick="sendPoints()">Add Balance Now</button>
+            </div>
+            <button onclick="showPage('userPage')" style="background: #34495e;">View Dashboard</button>
+            <button onclick="location.reload()" style="background: #e74c3c; margin-top: 10px;">Logout</button>
         </div>
-        <button onclick="goToUser()" style="background: #34495e;">Go to User View</button>
     </div>
 
     <script>
-        // Ye ek demo logic hai. Real database (Firebase) se ye save hota hai.
-        let userBal = 1000;
+        // --- AAPKA FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyCTQxj8kDGR_BNYN8tvPNnPCJMqd8FLzs",
+            authDomain: "earn-swift.firebaseapp.com",
+            databaseURL: "https://earn-swift-default-rtdb.firebaseio.com",
+            projectId: "earn-swift",
+            storageBucket: "earn-swift.firebasestorage.app",
+            messagingSenderId: "611885876023",
+            appId: "1:611885876023:web:0cb5d41579420cda7d10b2",
+            measurementId: "G-5NKK82MRMH"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
 
-        function login() {
-            let user = document.getElementById('username').value;
-            if(user === "admin") { // Agar username admin likha toh admin panel khulega
+        let loggedInUser = "";
+
+        // Login Logic
+        function handleAuth() {
+            const user = document.getElementById('usernameInput').value.trim();
+            const pass = document.getElementById('passwordInput').value;
+
+            if(!user) return alert("Username bhariye!");
+
+            // Secret Admin Login
+            if(user === "admin_monsur") {
                 showPage('adminPage');
-            } else if(user !== "") {
+            } else {
+                loggedInUser = user;
                 document.getElementById('displayUser').innerText = user;
                 showPage('userPage');
+                listenBalance(user);
             }
+        }
+
+        // Realtime Balance Check
+        function listenBalance(user) {
+            db.ref('users/' + user).on('value', (snapshot) => {
+                const data = snapshot.val();
+                document.getElementById('balanceVal').innerText = data ? data.balance.toFixed(2) : "0.00";
+            });
+        }
+
+        // Admin: Add Points Logic
+        function sendPoints() {
+            const target = document.getElementById('targetUser').value.trim();
+            const amt = parseFloat(document.getElementById('pointAmount').value);
+
+            if(!target || isNaN(amt)) return alert("Sahi details bhariye!");
+
+            const userRef = db.ref('users/' + target);
+            userRef.once('value').then((snap) => {
+                let current = snap.val() ? snap.val().balance : 0;
+                userRef.update({
+                    balance: current + amt
+                }).then(() => {
+                    alert("Points Successfully Added to " + target);
+                    document.getElementById('pointAmount').value = "";
+                });
+            });
         }
 
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
         }
-
-        function addPoints() {
-            let amt = document.getElementById('pointsAmount').value;
-            userBal = parseFloat(userBal) + parseFloat(amt);
-            document.getElementById('balance').innerText = "INR " + userBal;
-            alert("Points Added Successfully!");
-        }
-
-        function logout() { showPage('loginPage'); }
-        function goToUser() { showPage('userPage'); }
     </script>
-
 </body>
 </html>
